@@ -45,6 +45,9 @@ Este projeto implementa, de ponta a ponta, um pipeline simples e reproduzível d
 - `heart.csv` — base de dados clínica com 918 pacientes e 12 colunas.
 - `modelo_doenca_cardiaca.ipynb` — notebook completo (EDA, pré-processamento, treino, comparação, avaliação e exportação).
 - `modelo_doenca_cardiaca.pkl` — `Pipeline` final treinado (`preprocess` + `model`) salvo com `joblib`.
+- `app.py` — aplicativo **Streamlit** que consome o modelo (apresentação do projeto, simulador, EDA e desempenho).
+- `utils.py` — funções de apoio do app (carga do modelo, montagem do paciente, faixas de risco, métricas).
+- `.streamlit/config.toml` — tema visual do app.
 - `requirements.txt` — lista de bibliotecas Python necessárias.
 - `README.md` — documentação do projeto, Canvas e instruções de uso.
 
@@ -76,7 +79,7 @@ flowchart LR
 9. **Avaliação Final no Conjunto de Teste:** calcula Acurácia, Precisão, Recall, F1-score, ROC-AUC, Matriz de Confusão e Curva ROC nos 20% inéditos.
 10. **Importância das Variáveis:** calcula a *Permutation Importance* sobre as colunas originais no conjunto de teste.
 11. **Exportação e Teste Prático:** salva `modelo_doenca_cardiaca.pkl`, recarrega o arquivo e testa a previsão em um paciente exemplo.
-12. **Conclusão e Próximos Passos:** resume o fluxo implementado e aponta a integração futura com Streamlit.
+12. **Conclusão e Próximos Passos:** resume o fluxo implementado e a integração com o app Streamlit.
 
 **Por que o pré-processamento fica dentro do `Pipeline`?**
 - **Evita vazamento de dados (*data leakage*):** a mediana de `Cholesterol` e `RestingBP`, bem como a média e o desvio padrão do `StandardScaler`, são calculados **apenas nos dados de treino** (e dentro de cada fold da validação cruzada), nunca olhando para o conjunto de teste.
@@ -146,8 +149,29 @@ print(f'Classe prevista: {classe} | Probabilidade de doença cardíaca: {probabi
 
 ---
 
+## Aplicativo Streamlit
+
+O `app.py` carrega o `Pipeline` salvo em `.pkl` e possui 4 abas:
+
+| Aba | Conteúdo |
+|---|---|
+| **Sobre o projeto** | Canvas de Ciência de Dados, fluxograma do pipeline e dicionário de dados. |
+| **Simulador** | Formulário com os 11 atributos clínicos; mostra a probabilidade de doença cardíaca, a faixa de risco (baixa / intermediária / alta) e avisos quando o valor está fora do intervalo da base. Há opção para colesterol não medido (tratado como `NaN` e imputado pelo próprio pipeline) e dois perfis de exemplo. |
+| **Os dados** | Análise exploratória interativa (numéricas e categóricas por diagnóstico) e o tratamento dos zeros suspeitos. |
+| **Desempenho do modelo** | Métricas recalculadas ao vivo no conjunto de teste (mesma divisão do notebook, `random_state=42`), matriz de confusão, curva ROC, importância das variáveis e limitações. |
+
+**Executar localmente:**
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+**Publicar no Streamlit Community Cloud:** suba esta pasta para um repositório no GitHub, acesse [share.streamlit.io](https://share.streamlit.io), escolha o repositório e defina `app.py` como arquivo principal. O `requirements.txt` fixa o `scikit-learn==1.5.2`, necessário para abrir o `.pkl`.
+
+---
+
 ## Observações
 
 - **Compatibilidade do `.pkl`:** o arquivo `modelo_doenca_cardiaca.pkl` foi gerado com `scikit-learn==1.5.2` (fixado no `requirements.txt`). Ao consumir o modelo em outro ambiente (como o Streamlit), mantenha a mesma versão da biblioteca.
 - **Aviso clínico:** este projeto tem finalidade acadêmica e de apoio à triagem; **não substitui diagnóstico ou acompanhamento médico**.
-- **Próximos passos:** desenvolver o aplicativo **Streamlit** consumindo `modelo_doenca_cardiaca.pkl` e montar os **slides** do seminário com base no Canvas acima.
+- **Próximos passos:** montar os **slides** do seminário com base no Canvas acima e, como evolução, avaliar balanceamento por sexo, calibração das probabilidades e validação externa.
